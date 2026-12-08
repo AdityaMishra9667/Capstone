@@ -1,0 +1,11 @@
+# Copy this file to application.properties in the same folder (git ignores that copy).
+# Spring Boot loads backend/config/application.properties automatically when you run the
+# backend from backend/, so a plain `mvn spring-boot:run` needs no exports.
+#
+# Never commit the real file.
+
+# Required. At least 32 characters. Generate one with:  openssl rand -base64 48
+calderbridge.jwt.secret=replace-with-at-least-32-random-characters
+
+# Optional: which port to listen on, if 8080 is taken.
+#server.port=8090

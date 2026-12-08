@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: calderbridge-lending
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/calderbridge_bank?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    # The defaults are for a local development database only. Anywhere else, set both.
+    username: ${DB_USERNAME:bank_app}
+    password: ${DB_PASSWORD:bank_app_pw}
+
+  jpa:
+    hibernate:
+      # validate, not update. The schema is owned by Flyway. If an entity and a
+      # migration disagree, the application refuses to start rather than drifting.
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        # NOTE Do not set hibernate.jdbc.time_zone here. The connection URL pins the
+        # session zone to UTC instead, which keeps every DATETIME(6) an instant in UTC
+        # and leaves DATE columns (dates of birth, the day a loan was paid out) as plain
+        # calendar days.
+
+  jackson:
+    # So a timestamp reads the same in the API response on every machine.
+    time-zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  devtools:
+    restart:
+      # Off on purpose. An agent writing a dozen files would otherwise restart
+      # the application a dozen times while it worked.
+      enabled: false
+
+server:
+  port: 8080
+
+calderbridge:
+  jwt:
+    # No default on purpose: the application refuses to start without it (32 bytes or more).
+    secret: ${CALDERBRIDGE_JWT_SECRET:}
+
+  # The credit bureau. The real one's credentials have never been issued, so the application
+  # uses StubCreditBureau, which needs none: it scores a National Insurance number the same way
+  # every time. These customers' searches are slow, or never answered, so the screens can be
+  # tried against both.
+  bureau:
+    slow-delay: 4s
+    unavailable-delay: 1s
+    slow:
+      - NP348255B   # CUST-00146 Ursula Heathcote (LA-00077 is at screening)
+    unavailable:
+      - TX372012A   # CUST-00149 Ambrose Nethercott (LA-00078 is at screening)
+
+logging:
+  level:
+    BANK_AUDIT: INFO
